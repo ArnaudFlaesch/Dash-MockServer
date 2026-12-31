@@ -28,9 +28,16 @@ The server listens on `http://localhost:5000`. Requests (GET or POST) whose path
 python -m pytest --cov=app
 ```
 
+## Lint
+
+```bash
+ruff check .
+ruff format --check .
+```
+
 ## Update dependencies
 
-Edit `requirements.in` (runtime) or `requirements-dev.in` (tests), then regenerate the hashed lockfiles:
+Edit `requirements.in` (runtime) or `requirements-dev.in` (tests and lint), then regenerate the hashed lockfiles:
 
 ```bash
 pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url -o requirements.txt requirements.in
