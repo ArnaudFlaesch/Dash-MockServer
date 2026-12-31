@@ -7,22 +7,26 @@
 
 Flask server returning canned JSON responses for the external APIs used by Dash (OpenWeather, Steam, Strava, Airparif).
 
-## Run locally
+## Prerequisites
+
+- Python 3.15
+- Docker (optional, to build and run the image)
+
+## Install
 
 ```bash
 pip install --require-hashes -r requirements-dev.txt
+```
+
+## Run
+
+```bash
 flask --app app run
 ```
 
 The server listens on `http://localhost:5000`. Requests (GET or POST) whose path contains a fragment listed in `MOCKED_RESPONSES` (`app.py`) get the matching file from `static/`; any other path returns `Not found`.
 
-## Add a mocked endpoint
-
-1. Put the JSON response under `static/<service>/`.
-2. Add a `(path fragment, file)` entry to `MOCKED_RESPONSES`, before any entry whose fragment it contains.
-3. Add the route to `test_mocked_routes` in `test_app.py`.
-
-## Test
+## Tests
 
 ```bash
 python -m pytest --cov=app
@@ -35,6 +39,12 @@ ruff check .
 ruff format --check .
 ```
 
+## Add a mocked endpoint
+
+1. Put the JSON response under `static/<service>/`.
+2. Add a `(path fragment, file)` entry to `MOCKED_RESPONSES`, before any entry whose fragment it contains.
+3. Add the route to `test_mocked_routes` in `test_app.py`.
+
 ## Update dependencies
 
 Edit `requirements.in` (runtime) or `requirements-dev.in` (tests and lint), then regenerate the hashed lockfiles:
@@ -44,7 +54,9 @@ pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url 
 pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url -o requirements-dev.txt requirements-dev.in
 ```
 
-## Docker
+## Build and deploy
+
+The CI pushes the image to `ghcr.io/arnaudflaesch/dash-mockserver` (`latest` on `master`, the branch name elsewhere). To build it locally:
 
 ```bash
 docker build -t dash-mockserver .
