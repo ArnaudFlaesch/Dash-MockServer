@@ -1,3 +1,5 @@
+# Lint, tests, coverage and Sonar analysis on every push (and manually), then the Docker image is pushed to the
+# GitHub Container Registry: tagged "latest" on master, with the branch name elsewhere (except Renovate branches)
 name: Python CI
 
 on: [ "push", "workflow_dispatch" ]
@@ -30,6 +32,11 @@ jobs:
         run: |
           pip install --require-hashes --only-binary :all: -r requirements-dev.txt
 
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
       - name: Test
         run: python -m pytest --cov=app --cov-report=xml
 
@@ -41,6 +48,8 @@ jobs:
           password: ${{ github.token }}
 
       - name: SonarCloud Scan
+        # The commit SHA pinning the action (by Renovate) is mistaken for a SonarQube API key
+        # nosemgrep
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,9 +61,11 @@ jobs:
         if: github.ref == 'refs/heads/master'
 
       - name: Set Docker tag for test
-        run: |
-          echo "DOCKER_TAG_NAME=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
         if: github.ref != 'refs/heads/master' && !contains(github.ref, 'renovate/')
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        # Docker tags can't contain slashes
+        run: echo "DOCKER_TAG_NAME=${BRANCH//\//-}" >> "$GITHUB_ENV"
 
       - name: Lowercase the repo name and username
         run: echo "REPO=${GITHUB_REPOSITORY,,}" >>${GITHUB_ENV}

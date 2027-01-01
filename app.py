@@ -1,11 +1,12 @@
 """Mock server returning canned JSON responses for the external APIs used by Dash."""
 
-from flask import Flask
+from flask import Flask, Response
 
 app = Flask(__name__)
 
 DEFAULT_MESSAGE = "Dash MockServer is up and running."
 NOT_FOUND_MESSAGE = "Not found"
+MOCKED_METHODS = ("GET", "POST")
 
 # Matched in order against the request path: the first fragment found wins,
 # so more specific fragments must come before the ones they contain.
@@ -33,12 +34,14 @@ def find_mocked_file(path: str) -> str | None:
 
 
 @app.get("/")
-def default_route():
+def default_route() -> str:
+    """Answer the root path, used as a liveness check."""
     return DEFAULT_MESSAGE
 
 
-@app.route("/<path:path>", methods=["GET", "POST"])
-def mocked_route(path: str):
+@app.route("/<path:path>", methods=MOCKED_METHODS)
+def mocked_route(path: str) -> Response | str:
+    """Serve the canned response matching ``path``, or the not-found message."""
     filename = find_mocked_file(path)
     if filename is None:
         return NOT_FOUND_MESSAGE
