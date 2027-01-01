@@ -7,7 +7,8 @@
 
 ## Description
 
-Serveur Flask qui renvoie des réponses JSON figées pour les API externes utilisées par Dash (OpenWeather, Steam, Strava, Airparif).
+Serveur Flask qui renvoie des réponses JSON figées pour les API externes
+utilisées par Dash (OpenWeather, Steam, Strava, Airparif).
 
 ## Prérequis
 
@@ -26,7 +27,10 @@ pip install --require-hashes -r requirements-dev.txt
 flask --app app run
 ```
 
-Le serveur écoute sur `http://localhost:5000`. Les requêtes (GET ou POST) dont le chemin contient un fragment listé dans `MOCKED_RESPONSES` (`app.py`) reçoivent le fichier correspondant de `static/` ; tout autre chemin renvoie `Not found`.
+Le serveur écoute sur `http://localhost:5000`. Les requêtes (GET ou POST) dont
+le chemin contient un fragment listé dans `MOCKED_RESPONSES` (`app.py`)
+reçoivent le fichier correspondant de `static/` ; tout autre chemin renvoie
+`Not found`.
 
 ## Tests
 
@@ -44,12 +48,14 @@ ruff format --check .
 ## Ajouter un endpoint simulé
 
 1. Placer la réponse JSON dans `static/<service>/`.
-2. Ajouter une entrée `(fragment de chemin, fichier)` dans `MOCKED_RESPONSES`, avant toute entrée dont le fragment le contient.
+2. Ajouter une entrée `(fragment de chemin, fichier)` dans `MOCKED_RESPONSES`,
+   avant toute entrée dont le fragment le contient.
 3. Ajouter la route dans `test_mocked_routes` de `test_app.py`.
 
 ## Mise à jour des dépendances
 
-Modifier `requirements.in` (exécution) ou `requirements-dev.in` (tests et lint), puis régénérer les fichiers verrouillés avec leurs empreintes :
+Modifier `requirements.in` (exécution) ou `requirements-dev.in` (tests et lint),
+puis régénérer les fichiers verrouillés avec leurs empreintes :
 
 ```bash
 pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url -o requirements.txt requirements.in
@@ -58,7 +64,8 @@ pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url 
 
 ## Intégration continue et déploiement
 
-La CI publie l'image sur `ghcr.io/arnaudflaesch/dash-mockserver` (`latest` sur `master`, le nom de la branche ailleurs). Pour la construire en local :
+La CI publie l'image sur `ghcr.io/arnaudflaesch/dash-mockserver` (`latest` sur
+`master`, le nom de la branche ailleurs). Pour la construire en local :
 
 ```bash
 docker build -t dash-mockserver .
